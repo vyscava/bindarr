@@ -27,7 +27,7 @@ const axios = require('axios');
 const db = require('./db');
 const { recordPrice, WISHLIST_CARDS_SQL } = require('./utils/priceHelpers');
 const { runSweep, leftDue } = require('./utils/priceSweeps');
-const { normId, normName, numberKey, productAtNumber } = require('./utils/setCatalogueMatch');
+const { normId, normName, numberKey, productAtNumber, sharesNumbers } = require('./utils/setCatalogueMatch');
 const metrics = require('./utils/metrics');
 const {
   slimResults, SEALED_ONLY_CATEGORY, SLIM_VERSION, CATALOGUE_CATEGORY, BUNDLE_KINDS, bundlePath, INDEX_PATH,
@@ -263,7 +263,9 @@ async function start403Cooldown() {
 // Which TCGplayer category serves a card_cache language. TCGplayer splits Pokémon
 // into the Western releases (3) and the Japanese ones (85); every other language
 // TCGdex carries (French, German, ...) is a Western release, so it belongs to 3.
-const categoryFor = (language) => (language === 'Japanese' ? CATEGORY.japanese : CATEGORY.english);
+// Traditional Chinese sets are Japan's, code and number (traditionalChinese.js).
+const JAPANESE_SETS = ['Japanese', 'Chinese (Traditional)'];
+const categoryFor = (language) => (JAPANESE_SETS.includes(language) ? CATEGORY.japanese : CATEGORY.english);
 
 function logRequestFailure(path, error) {
   const response = error && error.response;
@@ -782,6 +784,14 @@ function buildGroupMatcher(groupsByCategory) {
     }
   }
   return function match(setId, setName, language) {
+    // Mainland China's sets are its own: another set that shares a code has other cards.
+    if (language === 'Chinese (Simplified)') return null;
+    // By its code alone and only in Japan's: its other sets have other cards at the same
+    // numbers, and a name in Chinese says nothing ("寶可夢卡牌151" is the English 151 too).
+    if (language === 'Chinese (Traditional)') {
+      const same = sharesNumbers(setId) && entries.find(e => e.categoryId === CATEGORY.japanese && normId(e.group.abbreviation) === normId(setId));
+      return same ? { ...same, confidence: 1 } : null;
+    }
     const preferred = categoryFor(language);
     const setNorm = normWithAnd(setName);
     const setTail = normWithAnd(groupTail(setName));
@@ -999,7 +1009,8 @@ async function priceSet({ set_id, set_name, language }, match, groupDataCache = 
   // printing usually trades below the English one, and a Korean one is often not
   // listed at all. Recorded as its own source so the UI can say so instead of
   // presenting a proxy as a quote for this printing.
-  const source = (language === 'English' || language === 'Japanese') ? 'tcgcsv' : 'tcgcsv-en';
+  // A Traditional Chinese card's is the Japanese card's in the same way.
+  const source = { English: 'tcgcsv', Japanese: 'tcgcsv', 'Chinese (Traditional)': 'tcgcsv-ja' }[language] || 'tcgcsv-en';
 
   let priced = 0;
   for (const row of cached) {

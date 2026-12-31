@@ -13,7 +13,7 @@ const { parseCardRow, copyValue, valuationOf } = require('../utils/priceHelpers'
 const library = require('./library');
 const lookup = require('./lookup');
 const mine = require('./mine');
-const { compareNumbers, isForeignScript } = require('../../../shared/cardFind.mjs');
+const { compareNumbers, languagesOfScript } = require('../../../shared/cardFind.mjs');
 const { parseQuery, compileFilter, asksPrinting, splitDirectives } = require('../../../shared/scryfallQuery.mjs');
 
 const TESTED = 4000; // cards a typed filter (t:goblin) is tried on for one answer
@@ -198,18 +198,19 @@ async function fromSourceInUse(game) {
     if (row.lang === 'English' && hidden.has(row.set)) return false;
     let source = byLanguage.get(row.lang);
     if (!source) byLanguage.set(row.lang, source = pokemonProvider.decide(setting, row.lang));
-    if (source === pokemonProvider.TCGDEX) return row.id.startsWith('tcgdex-') || row.id.startsWith('tcgplayer-');
+    if (source === pokemonProvider.TCGDEX) return /^(tcgdex|tcgplayer|ptcgcht)-/.test(row.id);
     if (source === pokemonProvider.POKEMONTCGAPI) return row.id.startsWith('pokemontcgapi-');
-    return !/^(tcgdex|tcgplayer|pokemontcgapi)-/.test(row.id);
+    return !/^(tcgdex|tcgplayer|ptcgcht|pokemontcgapi)-/.test(row.id);
   };
 }
 
 // Cards in the language asked for; in every language when there is none in it, or
-// the line is written in another script.
+// the line is written in a script that is not its own.
 function inLanguage(groups, f, language, line) {
   const only = (langs) => groups.map(g => g.filter(r => langs.includes(r.lang))).filter(g => g.length);
   if (f.languages.length) return only(f.languages);
-  if (isForeignScript(line)) return groups;
+  const written = languagesOfScript(line);
+  if (written.length && !written.includes(languages.toCode(language))) return groups;
   const own = only([language]);
   return own.length ? own : groups;
 }

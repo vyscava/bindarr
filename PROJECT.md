@@ -53,6 +53,7 @@ backend/
     lorcastApi.js          Lorcast (Disney Lorcana) client -> same normalized card shape
     tcgdexApi.js           TCGdex client: multilingual Pokémon cards
     whattrackApi.js         Optional Pokémon prices in GBP: a sweep, no cards or sets
+    traditionalChinese.js  Traditional Chinese cards TCGdex lacks, from TCGplayer's Japanese ones
     englishPictures.js     The English card's picture for a Western card TCGdex has none of
     pokemontcgapi.js        Optional Pokémon client: Western, Japanese and Simplified Chinese print lines
     tcgcsvApi.js           TCGCSV pricing + the tcgplayer_product id mapping
@@ -426,6 +427,14 @@ set's tile `card_spare_url`.
 
 A build of a scan catalog embeds a card without a picture from the one it borrows
 (`cardSets.fetchTcgdexSet`), and gives a card that was here without a picture the same.
+
+#### Traditional Chinese cards TCGdex does not have
+
+`traditionalChinese.js` fills TCGdex's `zh-tw` list from TCGplayer's Japanese products:
+the sets share codes and numbers from S4 on. It lends pictures by set and number, and
+writes missing cards as `ptcgcht-<product id>` in the set TCGdex uses, or under the plain
+code (`M1L`) where it has none. A card TCGdex lists later is taken out unless something
+refers to it. Its prices come from `tcgcsvApi.priceSet`, as `tcgcsv-ja`.
 
 #### The game registry
 

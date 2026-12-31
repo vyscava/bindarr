@@ -32,6 +32,7 @@ const WAIT_MS = 15 * 1000;        // that a caller who wants the list waits for 
 // digital ones included, which are left out here as everywhere.
 async function fromTcgdex(code) {
   const tcgdexApi = require('../tcgdexApi');
+  const traditional = code === 'zh-tw' && require('../traditionalChinese');
   const { data } = await tcgdexApi.client.get(`/${code}/cards`, { timeout: LIST_TIMEOUT });
   const cards = (Array.isArray(data) ? data : []).filter(b => b && b.id && b.name).map((brief) => {
     const number = String(brief.localId ?? '');
@@ -40,6 +41,10 @@ async function fromTcgdex(code) {
     const card = tcgdexApi.normalizeCard({ ...brief, set: { id: setId } }, code);
     return { ref: card.id, name: card.name, printed_name: code === 'en' ? null : card.printed_name, set_id: card.set_id, number: card.number, image_url: card.image_url || null };
   }).filter(Boolean);
+  if (traditional) {
+    await traditional.lendPictures(cards);
+    traditional.ensure(); // and the cards that are not on the list
+  }
   if (code === 'en') {
     const bare = cards.filter(c => !c.image_url);
     const art = await require('../pokemonTcgplayer').englishArt(bare.map(c => ({ ...c, id: c.ref })));

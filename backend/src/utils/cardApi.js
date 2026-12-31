@@ -6,6 +6,7 @@
 //   mtg-<uuid>          Scryfall
 //   tcgdex-<lang>-<id>  TCGdex
 //   pokemontcgapi-<id>  pokemontcgapi.com
+//   ptcgcht-<id>        a Traditional Chinese card TCGdex lacks (traditionalChinese)
 //   lorcana-<id>        Lorcast
 //   riftbound-<code>    RiftCodex (riftcodexApi has the encoding)
 //   champions-<code>    MarvelCDB
@@ -43,6 +44,8 @@ const isPokemontcgapiId = id => String(id || '').startsWith('pokemontcgapi-');
 const isLorcanaId = (id) => String(id || '').startsWith('lorcana-');
 // A Pokémon card TCGdex does not have, served from TCGplayer (pokemonTcgplayer.js).
 const isTcgplayerPokemonId = (id) => String(id || '').startsWith('tcgplayer-');
+// A Traditional Chinese one, from TCGplayer's Japanese ones (traditionalChinese.js).
+const isPtcgchtId = (id) => String(id || '').startsWith('ptcgcht-');
 
 // The game an ID implies, or null when nothing can say.
 //
@@ -110,7 +113,9 @@ async function hydrate(id) {
     await tcgdexApi.hydrateCard(id);
     // TCGdex serves some sets with no art at all: borrow TCGplayer's now.
     await require('../pokemonTcgplayer').fillArtForCard(id);
-    await require('../englishPictures').fillPictures(tcgdexApi.idLanguage(id), id);
+    const code = tcgdexApi.idLanguage(id);
+    if (code === 'zh-tw') await require('../traditionalChinese').fillPictures(id);
+    await require('../englishPictures').fillPictures(code, id);
   } catch (e) { console.warn(`Could not hydrate ${id}: ${e.message}`); }
 }
 
@@ -123,6 +128,7 @@ async function getCardById(id, { game, tcgApiKey = '' } = {}) {
     if (isPokemontcgapiId(id)) return await require('../pokemontcgapi').getCardById(id);
     if (isTcgdexId(id)) return await tcgdexApi.getCardById(id);
     if (isTcgplayerPokemonId(id)) return await require('../pokemonTcgplayer').getCardById(id);
+    if (isPtcgchtId(id)) return await require('../traditionalChinese').getCardById(id);
     return await tcgApi.getCardById(id, tcgApiKey);
   }
   const provider = providerOf(g);
@@ -153,7 +159,7 @@ async function printingInLanguage(card, language) {
   if (g === 'pokemon') {
     // Regional set numbering cannot be translated by swapping a language code, and
     // a TCGplayer-only card exists in exactly one language.
-    if (isPokemontcgapiId(card.id) || isTcgplayerPokemonId(card.id)) return null;
+    if (isPokemontcgapiId(card.id) || isTcgplayerPokemonId(card.id) || isPtcgchtId(card.id)) return null;
     if (isTcgdexId(card.id)) {
       const match = await tcgdexApi.getPrintingInLang(card.id, language).catch(() => null);
       if (match) return match;

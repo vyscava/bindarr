@@ -6,6 +6,11 @@ release also carries fuller notes on its
 
 ## [Unreleased]
 
+### Added
+
+- **Traditional Chinese cards of the newer sets**, such as M1L and M2a, and the secret rares
+  TCGdex lacks. Cards without a picture show the Japanese one, and say so.
+
 ### Fixed
 
 - **Sets says when a game's card list isn't available yet**, with a button to try again.
@@ -24,6 +29,10 @@ release also carries fuller notes on its
   them too, such as the Portuguese Shiny Vault.
 - **Promos without a picture**, such as Garchomp & Giratina GX (SM193), show TCGplayer's in
   the search and in those languages too.
+- **Traditional Chinese cards are priced by the Japanese card**, not by an English one that
+  happens to have the same number. Promos and starter decks, numbered apart, borrow none.
+  Simplified Chinese cards no longer show the price of such an English card.
+- **Searching in Chinese characters** looks in the Chinese lists with a Western language set.
 
 ## [2.2.1] - 2026-12-30
 

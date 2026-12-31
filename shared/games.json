@@ -4,7 +4,7 @@
     "label": "Pokémon",
     "short": "Pokémon",
     "legacy": true,
-    "idPrefixes": ["tcgdex-", "pokemontcgapi-", "tcgplayer-"],
+    "idPrefixes": ["tcgdex-", "pokemontcgapi-", "tcgplayer-", "ptcgcht-"],
     "legacyIdPattern": "^[a-z][a-z0-9]*-[A-Za-z0-9_?!★]+$",
     "setIdPrefix": null,
     "provider": "pokemon",

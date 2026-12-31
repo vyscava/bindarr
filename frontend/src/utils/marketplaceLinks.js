@@ -122,6 +122,8 @@ const SOURCE_NAMES = {
   // priceSource says so (`english`), because it changes what the number means: it is the
   // closest available quote, not this printing's.
   'tcgcsv-en': 'TCGplayer',
+  // Traditional Chinese sets are Japan's, so those cards go by the Japanese product.
+  'tcgcsv-ja': 'TCGplayer',
   scryfall: 'TCGplayer',
   lorcast: 'TCGplayer',
   pokemontcg: 'TCGplayer',
@@ -159,17 +161,19 @@ export function priceSource(card) {
   // overwhelming majority of rows. The label exists for the ones that are NOT USD —
   // and for a price that is a stand-in from another printing, where the currency is
   // right but the card is not.
-  const proxy = card.price_source === 'tcgcsv-en';
+  const proxy = { 'tcgcsv-en': 'english', 'tcgcsv-ja': 'japanese' }[card.price_source];
   if (currency === 'USD' && card.price_source !== 'tcgdex' && !card.price_source?.startsWith('pokemontcgapi-') && !proxy) return null;
-  return { name, currency, ...(proxy && { english: true }) };
+  return { name, currency, ...(proxy && { [proxy]: true }) };
 }
 
-// Whose picture a card shows when it is not its own, else null: a Spanish card without one
-// has the English card's (backend englishPictures.js).
+// Whose picture a card shows when it is not its own, 'Japanese' or 'English', else null:
+// a Traditional Chinese one has TCGplayer's of the Japanese card (backend
+// traditionalChinese.js), a Spanish one the English card's (englishPictures.js).
 export function pictureOf(card) {
   const id = String(card?.card_id || card?.id || '');
   const url = card?.image_url || '';
   const tcgplayers = /^https:\/\/tcgplayer-cdn\./.test(url);
+  if (/^(ptcgcht|tcgdex-zh-tw)-/.test(id)) return tcgplayers ? 'Japanese' : null;
   if (/^tcgdex-(es|pt|fr|it|de)-/.test(id)) return tcgplayers || /^https:\/\/assets\.tcgdex\.net\/en\//.test(url) ? 'English' : null;
   return null;
 }

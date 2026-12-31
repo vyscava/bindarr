@@ -53,14 +53,14 @@ const PRICE_COLUMNS = new Set([
 // caller can forget them:
 //
 //   · product id and links: an incoming null keeps what is stored.
-//   · prices TCGCSV wrote (price_source 'tcgcsv' or 'tcgcsv-en', see
+//   · prices TCGCSV wrote (price_source 'tcgcsv', 'tcgcsv-en' or 'tcgcsv-ja', see
 //     tcgcsvApi.priceSet) belong to the TCGCSV sweep. A provider's own price
 //     never replaces them: every price column it writes, source and currency
 //     included, stays as TCGCSV left it, so a row never mixes the two. The same goes
 //     for WhatTrack's (whattrackApi.js).
 //   · `opts.incomplete` rows (below) never overwrite a stored row at all.
 const KEEP_KNOWN = new Set(['tcgplayer_product_id', 'tcgplayer_url', 'cardmarket_url']);
-const TCGCSV_SOURCES = `('tcgcsv', 'tcgcsv-en')`;
+const TCGCSV_SOURCES = `('tcgcsv', 'tcgcsv-en', 'tcgcsv-ja')`;
 const TCGCSV_OWNED = new Set([
   'price_trend', 'price_normal', 'price_holofoil', 'price_reverse_holofoil', 'price_currency', 'price_source',
 ]);

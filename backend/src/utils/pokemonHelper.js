@@ -44,8 +44,29 @@ const PREFIXES = {
     'Galarian ': ' de Galar',
     'Alolan ': " d'Alola",
     'Paldean ': ' de Paldea'
+  },
+  'zh-hant': {
+    "Team Rocket's ": '火箭隊的',
+    'Mega ': '超級',
+    'Radiant ': '光輝',
+    'Hisuian ': '洗翠 ',
+    'Galarian ': '伽勒爾 ',
+    'Alolan ': '阿羅拉 ',
+    'Paldean ': '帕底亞 '
+  },
+  'zh-hans': {
+    "Team Rocket's ": '火箭队的',
+    'Mega ': '超级',
+    'Radiant ': '光辉',
+    'Hisuian ': '洗翠 ',
+    'Galarian ': '伽勒尔 ',
+    'Alolan ': '阿罗拉 ',
+    'Paldean ': '帕底亚 '
   }
 };
+
+// The names are kept by script, the cards' languages by region.
+const SCRIPT = { 'zh-tw': 'zh-hant', 'zh-cn': 'zh-hans' };
 
 const SUFFIX_PATTERNS = [
   /^(.*?)( ex)$/i,
@@ -73,7 +94,7 @@ const SUFFIX_PATTERNS = [
 
 function translatePokemonName(name, language) {
   if (!name) return '';
-  const langCode = toCode(language);
+  const langCode = SCRIPT[toCode(language)] || toCode(language);
   if (!langCode || langCode === 'en') return name;
 
   // Direct hit in dictionary
@@ -122,6 +143,9 @@ function translatePokemonName(name, language) {
     return `${finalPrefix}${translatedBase}${cleanSuff ? ' ' + cleanSuff : ''}`;
   }
 
+  if (langCode.startsWith('zh') && prefixKey && !PREFIXES[langCode][prefixKey]) return name; // whole or not at all
+  if (langCode.startsWith('zh')) return `${finalPrefix}${translatedBase}${finalSuffix.replace(/^[\s-]+/, '')}`; // 超級路卡利歐ex
+
   if (langCode === 'fr') {
     if (prefixKey === 'Dark ') finalSuffix = ` obscur${finalSuffix}`;
     else if (prefixKey === 'Light ') finalSuffix = ` lumineux${finalSuffix}`;
@@ -139,7 +163,6 @@ function translatePokemonName(name, language) {
 
 // The Pokémon named in these English words ('DARK CHARIZARD', 'CHARIZARD EX'), in this
 // language; '' where there is none in them.
-const SCRIPT = { 'zh-tw': 'zh-hant', 'zh-cn': 'zh-hans' };
 const plain = (text) => ` ${text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 function pokemonIn(words, language) {
   const line = plain(String(words || ''));

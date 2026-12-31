@@ -43,8 +43,29 @@ const PREFIXES = {
     'Galarian ': ' de Galar',
     'Alolan ': " d'Alola",
     'Paldean ': ' de Paldea'
+  },
+  'zh-hant': {
+    "Team Rocket's ": '火箭隊的',
+    'Mega ': '超級',
+    'Radiant ': '光輝',
+    'Hisuian ': '洗翠 ',
+    'Galarian ': '伽勒爾 ',
+    'Alolan ': '阿羅拉 ',
+    'Paldean ': '帕底亞 '
+  },
+  'zh-hans': {
+    "Team Rocket's ": '火箭队的',
+    'Mega ': '超级',
+    'Radiant ': '光辉',
+    'Hisuian ': '洗翠 ',
+    'Galarian ': '伽勒尔 ',
+    'Alolan ': '阿罗拉 ',
+    'Paldean ': '帕底亚 '
   }
 };
+
+// The names are kept by script, the cards' languages by region.
+const SCRIPT = { 'zh-tw': 'zh-hant', 'zh-cn': 'zh-hans' };
 
 const SUFFIX_PATTERNS = [
   /^(.*?)( ex)$/i,
@@ -74,7 +95,7 @@ const SUFFIX_PATTERNS = [
 // use (see langHelper.js), so a caller without it gets the English name back.
 export function translatePokemonName(name, language, POKEMON_TRANSLATIONS) {
   if (!name) return '';
-  const code = langCode(language);
+  const code = SCRIPT[langCode(language)] || langCode(language);
   if (!code || code === 'en' || !POKEMON_TRANSLATIONS) return name;
 
   // Direct hit in dictionary
@@ -122,6 +143,9 @@ export function translatePokemonName(name, language, POKEMON_TRANSLATIONS) {
     const cleanSuff = finalSuffix.trim() ? (finalSuffix.startsWith('-') ? finalSuffix.slice(1) : finalSuffix.trim()) : '';
     return `${finalPrefix}${translatedBase}${cleanSuff ? ' ' + cleanSuff : ''}`;
   }
+
+  if (code.startsWith('zh') && prefixKey && !PREFIXES[code][prefixKey]) return name; // whole or not at all
+  if (code.startsWith('zh')) return `${finalPrefix}${translatedBase}${finalSuffix.replace(/^[\s-]+/, '')}`; // 超級路卡利歐ex
 
   if (code === 'fr') {
     if (prefixKey === 'Dark ') finalSuffix = ` obscur${finalSuffix}`;

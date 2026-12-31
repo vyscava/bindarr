@@ -42,7 +42,15 @@ export function fold(text) {
 const UNSPACED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 export const isUnspaced = (word) => UNSPACED.test(word);
 // Any script but Latin: a line in one is not looking for an English printing.
-export const isForeignScript = (text) => /[\u0400-\u04ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(String(text || ''));
+// The languages a line's script can be: Japanese has kana, and Chinese is written like
+// Japanese without any. None for Latin letters.
+export const languagesOfScript = (text) => {
+  const line = String(text || '');
+  if (/[\u3040-\u30ff]/.test(line)) return ['ja'];
+  if (/[\uac00-\ud7af]/.test(line)) return ['ko'];
+  if (/[\u0400-\u04ff]/.test(line)) return ['ru'];
+  return /[\u3400-\u9fff]/.test(line) ? ['zh-tw', 'zh-cn', 'ja'] : [];
+};
 
 // A collector number as it is compared: '006', '#6', '6/102' -> '6'; 'TG01' -> 'tg1';
 // 'OP01-001' -> 'op1-1'.

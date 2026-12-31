@@ -55,6 +55,7 @@ router.get('/', route("Couldn't load the sets", async (req, res) => {
       const fallback = require('../pokemonTcgplayer');
       fallback.ensure(lang).catch(() => {});
       const sets = [...await require('../tcgdexApi').listSets(lang), ...await fallback.fallbackSets(lang)];
+      if (languages.toCode(lang) === 'zh-tw') sets.push(...await require('../traditionalChinese').extraSets(sets));
       return res.json(await withPictures(sets, lang));
     } catch (err) {
       console.error(`Failed to fetch ${lang} Pokémon sets from TCGdex:`, err.message);

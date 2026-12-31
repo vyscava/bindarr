@@ -78,7 +78,7 @@ const VARIANTS = [
   { printing: '1st Edition', column: 'price_1st_edition' },
 ];
 const VARIANT_GAMES = new Set(['pokemon']);
-const FINISH_SOURCES = new Set(['tcgcsv', 'tcgcsv-en', 'pokemontcg', 'pokemontcgapi-tcgplayer', 'pokemontcgapi-cardmarket']);
+const FINISH_SOURCES = new Set(['tcgcsv', 'tcgcsv-en', 'tcgcsv-ja', 'pokemontcg', 'pokemontcgapi-tcgplayer', 'pokemontcgapi-cardmarket']);
 
 function knownVariants(card) {
   if (!FINISH_SOURCES.has(card.price_source) && !String(card.price_source).startsWith('whattrack')) return [];

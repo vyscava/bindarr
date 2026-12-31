@@ -1094,7 +1094,7 @@ async function legacyCards(userId = null) {
   const legacy = rows.filter(r => idMap.isLegacyId(r.id));
   const legacyDecks = decks.filter(r => idMap.isLegacyId(r.id));
   const ids = new Set([...legacy.map(r => r.id), ...legacyDecks.map(r => r.id)]);
-  const priced = await selectIn(`SELECT id FROM card_cache WHERE price_source IN ('tcgcsv', 'tcgcsv-en') AND id IN ({in})`, [...ids]);
+  const priced = await selectIn(`SELECT id FROM card_cache WHERE price_source IN ('tcgcsv', 'tcgcsv-en', 'tcgcsv-ja') AND id IN ({in})`, [...ids]);
   return { legacy, legacyDecks, ids, unpriced: ids.size - priced.length };
 }
 

@@ -310,7 +310,7 @@ async function runSearch(nameQuery = '', numberQuery = '', setQuery = '', scope 
     // TCGplayer-only rows alone do not settle a search: the TCGdex card a user
     // means may simply not be cached yet, so TCGdex is still asked and its cards
     // come first.
-    const onlyFallback = localResults.length > 0 && localResults.every(r => String(r.id).startsWith('tcgplayer-'));
+    const onlyFallback = localResults.length > 0 && localResults.every(r => fillsGap(r.id));
     if (localResults.length > 0 && !onlyFallback) {
       // Only TCGdex's own rows can be refreshed from TCGdex.
       const stale = localResults.filter(r => String(r.id).startsWith('tcgdex-')
@@ -349,7 +349,7 @@ async function runSearch(nameQuery = '', numberQuery = '', setQuery = '', scope 
     if (cards.length > 0) await cacheCards(cards);
     // TCGplayer-only matches from the local cache follow TCGdex's own.
     return (await storedCards(cards.map(c => c.id)))
-      .concat(localResults.filter(r => String(r.id).startsWith('tcgplayer-')).map(parseCardRow));
+      .concat(localResults.filter(r => fillsGap(r.id)).map(parseCardRow));
   } catch (error) {
     console.error(`TCGdex search failed (${code}):`, error.message);
     // Same rule as the other providers: serve the cache before admitting defeat,
@@ -406,6 +406,8 @@ const providerId = (id) => splitId(id).id;
 
 // Language of a cached row's id, so a sweep knows which language endpoint to ask.
 const idLanguage = (id) => splitId(id).lang;
+// A card written here because TCGdex lacks it (pokemonTcgplayer.js, traditionalChinese.js).
+const fillsGap = (id) => /^(tcgplayer|ptcgcht)-/.test(id);
 
 async function getCardById(id) {
   const cached = await db.get(`SELECT * FROM card_cache WHERE id = ?`, [id]);

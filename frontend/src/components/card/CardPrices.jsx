@@ -25,7 +25,7 @@ function sourceLabel(id) {
 // price comes from sales or is an estimate.
 function marketLabel(t, from) {
   if (!from) return t('panel.market');
-  if (!from.url) return t(from.english ? 'panel.marketAtEnglish' : 'panel.marketAt', { source: from.name });
+  if (!from.url) return t(from.english ? 'panel.marketAtEnglish' : from.japanese ? 'panel.marketAtJapanese' : 'panel.marketAt', { source: from.name });
   return fillParts(t(from.estimate ? 'panel.marketEstimate' : 'panel.marketUkSales'), {
     source: <a key="source" href={from.url} target="_blank" rel="noopener noreferrer">{from.name}</a>,
   });

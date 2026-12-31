@@ -35,6 +35,11 @@ Cards TCGdex doesn't have (about 6,000 English cards such as World Championship 
 
 Where both have a set under different names, Bindarr lists TCGplayer's, which has the pictures and prices. Spanish, Portuguese, French, Italian and German cards without a picture show the English card's, and the card says so.
 
+### Chinese cards
+
+- **Traditional** (Taiwan, Hong Kong) sets are Japan's, with the same codes and numbers. TCGdex has their names up to SV10. Cards and numbered sets it lacks (from S4 on, and M1L, M2a and later) are filled in from TCGplayer's Japanese catalog. A card with no picture shows the Japanese card's and says so, and prices are the Japanese card's. Older sets, promos and starter decks are numbered differently in each region, so they get no borrowed pictures or prices.
+- **Simplified** (mainland China) sets are their own. TCGdex has few of their cards, and nothing gives them a price unless pokemontcgapi.com is the provider.
+
 ### When pokemontcg.io closes
 
 From 1 March 2027 (00:00 UTC) Bindarr never asks pokemontcg.io anything. An install still set to it switches to TCGdex when the date passes or when it next starts, and tells its admins (in a notification and under **Admin**). Nothing is renumbered.

@@ -1349,6 +1349,8 @@ async function initDb() {
   await require('./searchIndex').createSearchTables(); // the search box's own tables
   await require('../friends/schema').ensureFriendTables();
 
+  await releaseEnglishPricesOfChineseCards();
+
   // Last: this release has now brought the file up to date. Not written when a
   // step above throws, so the next boot still knows the migration is unfinished.
   await run(`PRAGMA user_version = ${releaseMarker(SCHEMA_RELEASE)}`);
@@ -1435,6 +1437,24 @@ async function finishPreCompartmentUpgrade() {
   }
 }
 
+// Chinese cards were priced from the English set that shared a code or a number, which is
+// often another card. Traditional ones go by the Japanese card now and Simplified ones by
+// none (tcgcsvApi.js), and a price TCGCSV wrote is never replaced by another source's, so
+// these are let go here. The price alerts start over: the old price was no price to compare
+// with. Nothing writes such a row any more, so this finds none the next time.
+async function releaseEnglishPricesOfChineseCards() {
+  const wrong = `SELECT id FROM card_cache WHERE game = 'pokemon' AND language IN ('Chinese (Simplified)', 'Chinese (Traditional)') AND price_source = 'tcgcsv-en'`;
+  if (!(await get(`${wrong} LIMIT 1`))) return;
+  await withTransaction(async () => {
+    await run(`DELETE FROM notification_price_state WHERE card_id IN (${wrong})`);
+    await run(`DELETE FROM tcgplayer_product WHERE card_id IN (${wrong})`);
+    await run(`UPDATE card_cache SET price_trend = 0, price_normal = NULL, price_holofoil = NULL, price_reverse_holofoil = NULL,
+      price_1st_edition = NULL, tcgplayer_product_id = NULL, tcgplayer_url = NULL, price_source = NULL WHERE id IN (${wrong})`);
+    // Priced again by the sweep this start runs, before an alert looks at the old history.
+    await run(`UPDATE app_settings SET tcgcsv_prices_swept_at = NULL, tcgdex_prices_swept_at = NULL WHERE id = 1`);
+  });
+}
+
 // Cards and locations from before multi-user carry `user_id IS NULL`. They belong
 // to whoever owns the install. Runs from initDb when an admin already exists (or
 // DEFAULT_ADMIN_PASSWORD just made one), and from the bootstrap route when the
@@ -1493,5 +1513,6 @@ module.exports = {
     storePriceHistoryByKey,
     addSealedColumns, createTradeTables, addCollectionColumns, addUserColumns, addDeckAndContainerColumns,
     addDeckFormats, createIndexesAndTrash, addCollectionManagement, addDeckSideboards, seedAccounts,
+    releaseEnglishPricesOfChineseCards,
   },
 };

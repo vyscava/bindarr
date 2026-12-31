@@ -245,7 +245,7 @@ function Body({ card, name, phone, frame, beside, edit, start, tab, onTab, onSte
         <div className="card-about">
           {!phone && <h2>{name}</h2>}
           <p>{[shown.set_name, setReference(shown)].filter(Boolean).join(' · ')}</p>
-          {!ownArt && pictureOf(shown) && <p className="add-hint">{t('panel.pictureEnglish')}</p>}
+          {!ownArt && pictureOf(shown) && <p className="add-hint">{t(pictureOf(shown) === 'Japanese' ? 'panel.pictureJapanese' : 'panel.pictureEnglish')}</p>}
           {price > 0 && <strong><Price value={price} currency={shown.price_currency} /></strong>}
           {movedText && <p className={`card-moved ${moved > 0 ? 'home-up' : 'home-down'}`}>{moved > 0 ? <TrendingUp size={16} aria-hidden="true" /> : <TrendingDown size={16} aria-hidden="true" />} {movedText}</p>}
           {owned && (

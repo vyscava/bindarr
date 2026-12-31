@@ -570,6 +570,7 @@ const inflight = new Map();
 const ready = new Map();   // code -> time of the last completed check
 const RECHECK_MS = 60 * 60 * 1000;
 function ensure(lang) {
+  if (languages.toCode(lang) === 'zh-tw') return require('./traditionalChinese').ensure();
   const meta = langMeta(lang);
   if (!meta) return Promise.resolve(null);
   const at = ready.get(meta.code);

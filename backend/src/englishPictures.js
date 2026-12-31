@@ -2,7 +2,7 @@
 // card TCGdex has none of.
 //
 // These are one release printed in several languages, and TCGdex numbers it once: base3-18
-// is Ditto in all of them, with the same art. (Asia's sets are others.)
+// is Ditto in all of them, with the same art. (Asia's sets are others: traditionalChinese.js.)
 // The card says whose picture it shows (frontend marketplaceLinks.pictureOf), and one of
 // its own takes its place when the card is next read from TCGdex and it has one.
 'use strict';

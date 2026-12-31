@@ -18,7 +18,7 @@ const db = require('./db');
 const games = require('./utils/games');
 const languages = require('./utils/languages');
 const pokemonProvider = require('./utils/pokemonProvider');
-const { matcher } = require('./utils/setCatalogueMatch');
+const { matcher, numberKey } = require('./utils/setCatalogueMatch');
 const { parseSqliteUtc } = require('./utils/priceHelpers');
 
 // Long enough that browsing a set costs one provider walk every few days, short
@@ -113,6 +113,7 @@ async function listTcgdex(setId, code) {
   const asset = (u) => (u ? (/\.(png|webp|jpg)$/i.test(u) ? u : `${u}.png`) : '');
   return {
     ids: cards.map(c => c.id),
+    numbers: cards.map(c => c.number),
     set: {
       ...set,
       release_date: String(data.releaseDate || '').replace(/-/g, '/'),
@@ -151,6 +152,25 @@ async function listPokemontcg(setId) {
     },
     source: pokemonProvider.POKEMONTCG,
   };
+}
+
+// TCGdex's Traditional Chinese set with the cards it lacks (traditionalChinese.js), or
+// those alone where it has not got the set.
+async function listTraditional(setId, code) {
+  const traditional = require('./traditionalChinese');
+  const listed = await listTcgdex(setId, code);
+  const extra = await traditional.extraCards(setId);
+  if (listed) await traditional.fillPictures();
+  if (!extra.length) return listed;
+  if (listed) {
+    // One that TCGdex has by now is only still here because somebody's copy is of it. It
+    // stands in for TCGdex's, so that copy counts and the card is not listed twice.
+    const held = new Set(extra.filter(c => !/\)$/.test(c.name)).map(c => numberKey(c.number)));
+    const ids = [...listed.ids.filter((id, i) => !held.has(numberKey(listed.numbers[i]))), ...extra.map(c => c.id)];
+    return { ...listed, ids, set: { ...listed.set, total: ids.length } };
+  }
+  const { set_id: id, set_name: name } = await db.get(`SELECT set_id, set_name FROM card_cache WHERE id = ?`, [extra[0].id]);
+  return { ids: extra.map(c => c.id), set: { id, name }, source: pokemonProvider.TCGDEX };
 }
 
 async function listPokemontcgapi(setId, code) {
@@ -203,8 +223,9 @@ async function priceFromTcgcsv(setId, setName, language) {
   }
 }
 
-// A set of TCGdex's, with the pictures it lacks.
+// A set of TCGdex's, with what it lacks from the sources beside it.
 async function listTcgdexWhole(setId, code) {
+  if (code === 'zh-tw') return listTraditional(setId, code);
   const listed = await listTcgdex(setId, code);
   if (listed) await require('./englishPictures').fillPictures(code);
   return listed;

@@ -123,4 +123,8 @@ function matcher(rows, opts) {
   };
 }
 
-module.exports = { matcher, index, normId, unpadId, normName, fold, numberKey, sameNumber, plainName, productAtNumber };
+// Whether a Traditional Chinese set is numbered as the Japanese one of its code: the
+// numbered sets from S4 on. See traditionalChinese.js.
+const sharesNumbers = (code) => /^(s([4-9]|1\d)|sv\d+|m\d+)[a-z]?$/.test(normId(code));
+
+module.exports = { sharesNumbers, matcher, index, normId, unpadId, normName, fold, numberKey, sameNumber, plainName, productAtNumber };

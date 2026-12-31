@@ -5,7 +5,7 @@
 // No network, no database. Run: `node test/cardfind.test.js`
 const assert = require('assert');
 const {
-  fold, numberKey, compareNumbers, splitLine, without, parseLine, sameReading, createNameIndex, marks, isForeignScript,
+  fold, numberKey, compareNumbers, splitLine, without, parseLine, sameReading, createNameIndex, marks, languagesOfScript,
 } = require('../../shared/cardFind.mjs');
 
 // ---------------------------------------------------------------- a small world
@@ -101,7 +101,7 @@ assert.strictEqual(fold('Sword & Shield'), 'sword shield');
 assert.strictEqual(fold('ふしぎだね'), fold('フシギダネ'), 'hiragana finds the katakana a card is printed with');
 assert.strictEqual(fold('ガブリアス'), 'ガブリアス', 'voicing marks survive');
 assert.strictEqual(fold(null), '');
-assert.ok(isForeignScript('リザードン') && !isForeignScript('Flabébé'));
+assert.deepStrictEqual(['リザードン', '喷火龙 151', '리자몽', 'Пикачу', 'Flabébé'].map(languagesOfScript), [['ja'], ['zh-tw', 'zh-cn', 'ja'], ['ko'], ['ru'], []]);
 
 for (const [a, b] of [['006', '6'], ['#6', '6'], ['6/102', '6'], ['TG01', 'TG1'], ['OP01-001', 'op1-1'], ['000', '0']]) assert.strictEqual(numberKey(a), numberKey(b), a);
 assert.notStrictEqual(numberKey('60'), numberKey('6'));

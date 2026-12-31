@@ -29,6 +29,7 @@ test('a card neither marketplace has says so, but not one of a game sold on neit
 test('a price borrowed from the English card is said to be one', () => {
   const card = { name: 'Pikachu', game: 'pokemon', language: 'German', price_trend: 3 };
   assert.deepEqual(priceSource({ ...card, price_source: 'tcgcsv-en' }), { name: 'TCGplayer', currency: 'USD', english: true });
+  assert.deepEqual(priceSource({ ...card, price_source: 'tcgcsv-ja' }), { name: 'TCGplayer', currency: 'USD', japanese: true });
   assert.equal(priceSource({ ...card, price_source: 'tcgcsv' }), null, 'in dollars, the plain label is enough');
   assert.equal(priceSource({ ...card, price_source: 'tcgdex', price_currency: 'EUR' }).english, undefined);
 });
@@ -47,7 +48,9 @@ test('a WhatTrack price says whether the finish shown comes from sales or is an 
 test("a card that shows another one's picture is said to", () => {
   const image_url = 'https://tcgplayer-cdn.tcgplayer.com/product/1_200w.jpg';
   const tcgdex = (code) => `https://assets.tcgdex.net/${code}/base/base3/18/low.webp`;
-  assert.equal(pictureOf({ id: 7, card_id: 'tcgdex-es-base3-18', image_url: tcgdex('en') }), 'English', 'a copy is named by its card_id');
+  assert.equal(pictureOf({ id: 'ptcgcht-1', image_url }), 'Japanese');
+  assert.equal(pictureOf({ id: 7, card_id: 'tcgdex-zh-tw-SV2a-001', image_url }), 'Japanese', 'a copy is named by its card_id');
+  assert.equal(pictureOf({ id: 'tcgdex-zh-tw-SV2a-001', image_url: tcgdex('zh-tw') }), null, 'its own picture');
   assert.equal(pictureOf({ id: 'tcgplayer-1', image_url }), null);
   assert.equal(pictureOf({ id: 'tcgdex-es-base3-18', image_url: tcgdex('en') }), 'English');
   assert.equal(pictureOf({ id: 'tcgdex-pt-swsh12tg-TG01', image_url }), 'English');

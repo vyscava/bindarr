@@ -419,17 +419,18 @@ async function fetchTcgdexSet(set, lang) {
   if (!all.length) {
     throw absent(`TCGdex has no cards for "${setName}" (${set}) in ${langName} yet. Try another set or language.`);
   }
-  // A card TCGdex has no picture of in one of Europe's languages is embedded from the one
-  // the app shows for it, the English card's (englishPictures.js).
-  const english = require('./englishPictures');
-  const bare = !english.borrows(code) ? [] : all.filter(c => !c.image && c.id && c.localId != null)
+  // A card TCGdex has no picture of in this language is embedded from the one the app shows
+  // for it: the English card's in Europe's languages, the Japanese one's in Taiwan's.
+  const bare = languages.isEnglish(code) ? [] : all.filter(c => !c.image && c.id && c.localId != null)
     .map(c => ({ id: `tcgdex-${code}-${c.id}`, brief: c.id, set_id: r.data.id || set, number: String(c.localId), image_url: '' }));
   const lent = new Map();
   if (bare.length) {
     try {
+      const english = require('./englishPictures');
       // The English cards' pictures are read from their list, which this install may not have.
-      await require('./finder/lists').wait('pokemon', 'en');
-      for (const c of await english.lendPictures(bare, code)) lent.set(c.brief, c.image_url);
+      if (english.borrows(code)) await require('./finder/lists').wait('pokemon', 'en');
+      const got = code === 'zh-tw' ? await require('./traditionalChinese').lendPictures(bare) : await english.lendPictures(bare, code);
+      for (const c of got) lent.set(c.brief, c.image_url);
     } catch (e) { console.warn(`cardSets: no pictures borrowed for ${langName} set ${set}: ${e.message}`); }
   }
   if (!all.some(c => c.image) && !lent.size) {

@@ -16,22 +16,30 @@ const lists = require('./lists');
 const lookup = require('./lookup');
 const mine = require('./mine');
 const match = require('./match');
-const { INSIDE, parseLine, sameReading, isForeignScript, fold } = require('../../../shared/cardFind.mjs');
+const { INSIDE, parseLine, sameReading, languagesOfScript, fold } = require('../../../shared/cardFind.mjs');
 
 const READINGS = [{}, { filters: true }, { setNumbers: false }, { filters: true, setNumbers: false }];
 const { countOf, slice } = match;
 
 // ---------------------------------------------------------------- the question
 
-// The language a line's script belongs to, for the list to look in.
-const scriptOf = (line) => (/[\u3040-\u30ff]/.test(line) ? 'ja' : /[\uac00-\ud7af]/.test(line) ? 'ko' : /[\u0400-\u04ff]/.test(line) ? 'ru' : null);
+// Have the lists a line can be found in: the language's that is set, or those of its script
+// where that is another. How they stand together: one still loading can have the card yet.
+async function ensureLists(game, line, code) {
+  const written = languagesOfScript(line);
+  // Only Pokémon has a list per language that tells the Chinese ones apart.
+  if (game !== 'pokemon') return lists.ensure(game, written.length === 1 ? written[0] : code);
+  const states = [];
+  for (const each of !written.length || written.includes(code) ? [code] : written) states.push(await lists.ensure(game, each));
+  return ['loading', 'ready', 'failed'].find(state => states.includes(state)) || 'none';
+}
 
 // What every answer needs: the game's cards, what the user has names for, and how
 // they read prices.
 async function open({ user, game, q = '', lang = 'en', currency = null }) {
   const code = languages.toCode(lang);
   const line = String(q).slice(0, 200);
-  const state = await lists.ensure(game, isForeignScript(line) ? scriptOf(line) || code : code);
+  const state = await ensureLists(game, line, code);
   const [lib, named, wanted, money, inUse] = await Promise.all([
     library.open(game), mine.named(user.id, game), mine.wanted(user.id, game), match.moneyOf(currency), match.fromSourceInUse(game),
   ]);
